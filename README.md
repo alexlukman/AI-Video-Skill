@@ -152,6 +152,8 @@ bash install.sh
 ```
 `install.sh` links each skill into `~/.claude/skills/` and installs the render kit (three.js, GSAP, Playwright, all pinned in `kit/package-lock.json`). You need Node, Python 3 and ffmpeg, plus Chrome or Chromium (set `CHROME=/path/to/chrome` if needed). Then in Claude Code, run for example `/pixel-world`.
 
+**Windows:** run `powershell -ExecutionPolicy Bypass -File kit\setup.ps1 -LinkSkills` instead (no admin rights or Developer Mode needed: skills are linked with junctions). Rendering uses the built-in Microsoft Edge automatically, so nothing else is downloaded. Tested on Windows 11 with 8 GB RAM: the 2D skills render a 6 s clip in about 10 to 30 s, and HyperFrames skills (`/graph`, `/map-route`, `/breakdown`, `/minimalistic-graphics`) take a few minutes. The free local voice (`--voice`) isn't supported on Windows yet. Use your own recording or ElevenLabs. On 8 GB of RAM, run `/stick-figure` with `WORKERS=1`.
+
 ## How it works
 The 2D skills (`/styles` and the scene skills) share `kit/scene2d/`: a canvas page, helpers (`lib.js`), a Playwright renderer and a builder. Each skill is one or more scripts with a `renderAt(t)` that depends only on time, a `build.py` with defaults and checks, and a `SKILL.md`. Every one renders 1080x1920, 30 fps, 6 s, H.264 yuv420p, and `build.py <spec> --check` writes stills at 0, 1, 3, 5 and 5.9 s and warns about text that does not fit. Any of them can also take `"filter": "ascii" | "thermal" | "crt"` to post-process every frame. `/styles` describes each style as a recipe in `skills/styles/catalog.json` (palette, fill, line, timing, texture, pixel grid, post effects, camera, overlay or its own scene); `STYLES.md` and this gallery are generated from it by `tools/styles_doc.py`.
 

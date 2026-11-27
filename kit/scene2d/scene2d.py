@@ -32,7 +32,7 @@ def build(skill_dir, defaults, check=None, scripts=None):
     if not args or args[0] in ('-h', '--help'):
         sys.exit(__doc__)
     spec_path = Path(args[0]).resolve()
-    spec = merge(defaults, json.loads(spec_path.read_text()))
+    spec = merge(defaults, json.loads(spec_path.read_text(encoding='utf-8')))
     if check:
         check(spec)
     if spec.get('size'):
@@ -40,9 +40,9 @@ def build(skill_dir, defaults, check=None, scripts=None):
         resize.parse_size(spec['size'])
     for tool in ('node', 'ffmpeg'):
         if not shutil.which(tool):
-            sys.exit(f'{tool} is missing. Mac: brew install ffmpeg node')
+            sys.exit(f'{tool} is missing. Mac: brew install ffmpeg node; Windows: winget install Gyan.FFmpeg OpenJS.NodeJS.LTS')
     if not (KIT / 'node_modules' / 'playwright').exists():
-        sys.exit(f'Playwright not found: run  bash "{KIT}/setup.sh"  once, then build again')
+        sys.exit(f'Playwright not found: run  bash "{KIT}/setup.sh"  (Windows: kit/setup.ps1)  once, then build again')
     work = spec_path.parent / '.work' / spec_path.stem
     if work.exists():
         shutil.rmtree(work)
@@ -52,8 +52,8 @@ def build(skill_dir, defaults, check=None, scripts=None):
     shutil.copy(HERE / 'page.html', work / 'index.html')
     shutil.copy(HERE / 'lib.js', work / 'lib.js')
     parts = scripts or ['scene.js']
-    (work / 'scene.js').write_text('\n;\n'.join((Path(skill_dir) / f).read_text() for f in parts))
-    (work / 'spec.js').write_text('window.SPEC = ' + json.dumps(spec, ensure_ascii=False) + ';')
+    (work / 'scene.js').write_text('\n;\n'.join((Path(skill_dir) / f).read_text(encoding='utf-8') for f in parts), encoding='utf-8')
+    (work / 'spec.js').write_text('window.SPEC = ' + json.dumps(spec, ensure_ascii=False) + ';', encoding='utf-8')
     render = [shutil.which('node'), str(HERE / 'render.mjs'), str(work)]
     if '--snap' in args or '--check' in args:
         times = args[args.index('--snap') + 1] if '--snap' in args else '0,1,3,5,5.9'

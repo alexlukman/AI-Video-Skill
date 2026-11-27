@@ -2,7 +2,7 @@
 // node kit/scene2d/render.mjs <workdir> video <out.mp4>             -> the whole video (no audio)
 // Playwright comes from ../../node_modules. Set CHROME=/path/to/chrome to use an installed Chrome instead of Playwright's Chromium.
 import { createRequire } from 'node:module';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
 import { spawn } from 'node:child_process';
@@ -10,11 +10,14 @@ import { spawn } from 'node:child_process';
 const KIT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { chromium } = createRequire(path.join(KIT, 'package.json'))('playwright');
 const [work, mode, a, b] = process.argv.slice(2);
-const browser = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}) });
+const CHROME = process.env.CHROME || (process.platform === 'win32'
+  ? ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync)
+  : undefined);  // Windows: use the built-in Edge instead of downloading Chromium
+const browser = await chromium.launch({ ...(CHROME ? { executablePath: CHROME } : {}) });
 const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
 page.on('console', m => { if (m.type() === 'warning' || m.type() === 'error') console.log('[page]', m.text()); });
 page.on('pageerror', e => { console.error('[page error]', e.message); process.exitCode = 1; });
-await page.goto('file://' + path.resolve(work, 'index.html'));
+await page.goto(pathToFileURL(path.resolve(work, 'index.html')).href);  // 'file://' + path breaks on Windows (D:\...)
 await page.waitForFunction(() => window.ready === true);
 const grab = () => page.evaluate(() => document.getElementById('c').toDataURL('image/png').split(',')[1]);
 if (mode === 'stills') {

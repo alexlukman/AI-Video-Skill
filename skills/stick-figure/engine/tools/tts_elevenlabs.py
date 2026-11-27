@@ -9,7 +9,7 @@ import json, os, sys, urllib.request, urllib.error
 
 env_file = os.path.join(os.getcwd(), '.env')
 if os.path.exists(env_file):
-    for line in open(env_file):
+    for line in open(env_file, encoding='utf-8'):
         if '=' in line and not line.strip().startswith('#'):
             k, v = line.strip().split('=', 1); os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
 
@@ -20,7 +20,7 @@ voice = os.environ.get('ELEVEN_VOICE_ID', '5gaEGrWSk4v20HMfIhgC')
 model = os.environ.get('ELEVEN_MODEL', 'eleven_multilingual_v2')
 out = sys.argv[1] if len(sys.argv) > 1 else 'audio/vo_el.mp3'
 
-text = ' '.join(json.load(open('script.json')))
+text = ' '.join(json.load(open('script.json', encoding='utf-8')))
 body = json.dumps({
     'text': text,
     'model_id': model,

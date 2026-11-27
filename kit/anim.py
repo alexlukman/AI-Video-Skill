@@ -46,11 +46,11 @@ def check_setup(three):
     if three and not (KIT / 'node_modules' / 'three' / 'build' / 'three.module.js').exists():
         missing.append('three.js')
     if missing:
-        sys.exit(f'{" and ".join(missing)} not found: run  bash "{KIT}/setup.sh"  once, then build again')
+        sys.exit(f'{" and ".join(missing)} not found: run  bash "{KIT}/setup.sh"  (Windows: kit/setup.ps1)  once, then build again')
 
 
 def load_spec(path, defaults):
-    spec = json.loads(Path(path).read_text())
+    spec = json.loads(Path(path).read_text(encoding='utf-8'))
     for k, v in defaults.items():
         spec.setdefault(k, v)
     unknown = sorted(set(spec) - set(defaults) - {'out', 'hold', 'template', 'size', 'fill', 'zoom'})
@@ -64,9 +64,9 @@ def prepare(template, spec, dur, work, three=False):
     if work.exists():
         shutil.rmtree(work)
     work.mkdir(parents=True)
-    html = Path(template).read_text()
+    html = Path(template).read_text(encoding='utf-8')
     data = json.dumps(spec, ensure_ascii=False).replace('</', '<\\/')
-    (work / 'index.html').write_text(html.replace('__SPEC__', data).replace('__DURATION__', f'{dur:.3f}'))
+    (work / 'index.html').write_text(html.replace('__SPEC__', data).replace('__DURATION__', f'{dur:.3f}'), encoding='utf-8')
     for f in (KIT / 'fonts').glob('*.woff2'):
         link(f, work / 'fonts' / f.name)
     link(KIT / 'vendor' / 'gsap.min.js', work / 'vendor' / 'gsap.min.js')
@@ -78,7 +78,16 @@ def prepare(template, spec, dur, work, three=False):
 
 
 def hyperframes(*args):
-    return subprocess.run(['npx', '--yes', HYPERFRAMES, *map(str, args)], capture_output=True, text=True)
+    # shutil.which finds npx.cmd on Windows; a bare 'npx' only works on Mac/Linux
+    env = dict(os.environ)
+    if sys.platform == 'win32' and 'HYPERFRAMES_BROWSER_PATH' not in env:
+        # HyperFrames' own downloaded Chrome failed to start on Windows; the built-in Edge works
+        edge = next((e for e in (r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe',
+                                 r'C:\Program Files\Microsoft\Edge\Application\msedge.exe') if os.path.exists(e)), None)
+        if edge:
+            env['HYPERFRAMES_BROWSER_PATH'] = env.get('CHROME', edge)
+    return subprocess.run([shutil.which('npx') or 'npx', '--yes', HYPERFRAMES, *map(str, args)],
+                          capture_output=True, text=True, encoding='utf-8', errors='replace', env=env)
 
 
 def render(work, out):
