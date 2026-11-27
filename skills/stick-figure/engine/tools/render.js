@@ -3,13 +3,17 @@
 const { chromium } = require('playwright');
 const { spawn } = require('child_process');
 const fs = require('fs');
+const { pathToFileURL } = require('url');
 (async () => {
   const mode = process.argv[2];
-  const browser = await chromium.launch({ ...(process.env.CHROME ? { executablePath: process.env.CHROME } : {}), args: ['--allow-file-access-from-files'] });
+  const CHROME = process.env.CHROME || (process.platform === 'win32'
+    ? ['C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find(fs.existsSync)
+    : undefined);  // Windows: use the built-in Edge instead of downloading Chromium
+  const browser = await chromium.launch({ ...(CHROME ? { executablePath: CHROME } : {}), args: ['--allow-file-access-from-files'] });
   const page = await browser.newPage({ viewport: { width: 1080, height: 1920 } });
   page.on('console', m => console.log('[page]', m.text()));
   page.on('pageerror', e => console.log('[err]', e.message));
-  await page.goto('file://' + process.cwd() + '/web/index.html');
+  await page.goto(pathToFileURL(process.cwd() + '/web/index.html').href);
   await page.evaluate(async () => { await document.fonts.load('700 40px Poppins'); await document.fonts.load('700 40px Lora'); await document.fonts.load('600 40px Lora'); });
   const total = await page.evaluate(() => window.TOTAL_FRAMES);
   if (mode === 'stills') {

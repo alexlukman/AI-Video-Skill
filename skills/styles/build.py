@@ -18,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / 'kit' / 'scene2d'))
 import scene2d  # noqa: E402
 
-CAT = json.loads((HERE / 'catalog.json').read_text())
+CAT = json.loads((HERE / 'catalog.json').read_text(encoding='utf-8'))
 BY = {e['slug']: e for e in CAT['styles']}
 SCRIPTS = ['world.js', 'character.js', 'render.js', 'subjects.js', 'main.js']
 
@@ -92,7 +92,7 @@ def thumbs(out_dir, t=2.2):
             if e.get('alias') or (e.get('route') and not e.get('recipe')):
                 continue
             sp = Path(d) / f'{e["slug"]}.json'
-            sp.write_text(json.dumps({'style': e['slug']}))
+            sp.write_text(json.dumps({'style': e['slug']}), encoding='utf-8')
             r = subprocess.run([sys.executable, __file__, str(sp), '--snap', str(e.get('thumb_t', t))], capture_output=True, text=True)
             png = Path(d) / f'{e["slug"]}.snaps' / f't_{e.get("thumb_t", t):.2f}.png'
             if not png.exists():

@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-cat = json.loads((ROOT / 'skills/styles/catalog.json').read_text())
+cat = json.loads((ROOT / 'skills/styles/catalog.json').read_text(encoding='utf-8'))
 by = {e['slug']: e for e in cat['styles']}
 out = ['# Animation style catalogue', '',
        f'{len(cat["styles"])} entries: Alex\'s 88 style sheets (numbers 1-88) plus 13 styles from his written guide (89-101). '
@@ -19,13 +19,13 @@ for c, name in cat['categories'].items():
         note = f' *{e["note"]}*' if e.get('note') else ''
         out.append(f'| {e["n"]} | **{e["name"]}** `{e["slug"]}` | {e["kind"]} | {look.strip()}{note} | {e["motion"] or "-"} | {made} |')
     out.append('')
-(ROOT / 'STYLES.md').write_text('\n'.join(out))
+(ROOT / 'STYLES.md').write_text('\n'.join(out), encoding='utf-8')
 print('wrote', ROOT / 'STYLES.md')
 
 # ---------------------------------------------------------------- README gallery (between the markers)
 thumbs = {p.name.split('-', 1)[1][:-4]: p for p in sorted((ROOT / 'docs/styles').glob('*.jpg'))}
 refs = {int(p.stem): p for p in (ROOT / 'docs/refs').glob('[0-9]*.jpg')}
-hidden = set(json.loads((ROOT / 'docs/refs/excluded.json').read_text())) if (ROOT / 'docs/refs/excluded.json').exists() else set()
+hidden = set(json.loads((ROOT / 'docs/refs/excluded.json').read_text(encoding='utf-8'))) if (ROOT / 'docs/refs/excluded.json').exists() else set()
 def cell(e):
     r = refs.get(e['n'])
     if r: left = f'<img src="docs/refs/{r.name}" width="210" alt="reference sheet {e["n"]}">'
@@ -42,7 +42,7 @@ for c, name in cat['categories'].items():
         g.append('<tr>' + ''.join(cell(e) for e in rows[i:i + 2]) + '</tr>')
     g.append('</table>')
 g.append('<!-- styles-gallery:end -->')
-readme = (ROOT / 'README.md').read_text()
+readme = (ROOT / 'README.md').read_text(encoding='utf-8')
 a, b = readme.index('<!-- styles-gallery:start'), readme.index('<!-- styles-gallery:end -->') + len('<!-- styles-gallery:end -->')
-(ROOT / 'README.md').write_text(readme[:a] + '\n'.join(g) + readme[b:])
+(ROOT / 'README.md').write_text(readme[:a] + '\n'.join(g) + readme[b:], encoding='utf-8')
 print('updated README gallery:', len(thumbs), 'pictures')

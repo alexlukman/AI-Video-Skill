@@ -37,7 +37,7 @@ def check(spec):
             sys.exit(f'spec: scene {i} needs a "dur" in seconds')
         if sc.get('scale', 6) not in SCALES:
             sys.exit(f'spec: scene {i} "scale" must be one of {SCALES}')
-        fxok = set(json.loads((HERE / 'engine' / 'fx-list.json').read_text()))
+        fxok = set(json.loads((HERE / 'engine' / 'fx-list.json').read_text(encoding='utf-8')))
         for f in sc.get('fx', []):
             if f.get('type') not in fxok:
                 sys.exit(f'spec: scene {i} fx "{f.get("type")}" is not a known effect (see engine/fx-list.json)')
@@ -53,13 +53,13 @@ def main():
     if not args or args[0] in ('-h', '--help'):
         sys.exit(__doc__)
     spec_path = Path(args[0]).resolve()
-    spec = json.loads(spec_path.read_text())
+    spec = json.loads(spec_path.read_text(encoding='utf-8'))
     check(spec)
     for tool in ('node', 'ffmpeg'):
         if not shutil.which(tool):
-            sys.exit(f'{tool} is missing. Mac: brew install ffmpeg node')
+            sys.exit(f'{tool} is missing. Mac: brew install ffmpeg node; Windows: winget install Gyan.FFmpeg OpenJS.NodeJS.LTS')
     if not (KIT / 'node_modules' / 'playwright').exists():
-        sys.exit(f'Playwright not found: run  bash "{KIT}/setup.sh"  once, then build again')
+        sys.exit(f'Playwright not found: run  bash "{KIT}/setup.sh"  (Windows: kit/setup.ps1)  once, then build again')
     work = spec_path.parent / '.work' / spec_path.stem
     if work.exists():
         shutil.rmtree(work)
@@ -67,7 +67,7 @@ def main():
     for f in (HERE / 'engine').glob('*.js'):
         shutil.copy(f, work / f.name)
     shutil.copy(HERE / 'template.html', work / 'index.html')
-    (work / 'spec.js').write_text('window.SPEC = ' + json.dumps(spec, ensure_ascii=False) + ';')
+    (work / 'spec.js').write_text('window.SPEC = ' + json.dumps(spec, ensure_ascii=False) + ';', encoding='utf-8')
     render = [shutil.which('node'), str(HERE / 'render.mjs'), str(work)]
     if '--snap' in args:
         times = args[args.index('--snap') + 1]
