@@ -88,7 +88,8 @@ function drawBubble(g, s, lt, x, headY, Lw) {
   const maxChars = Math.max(8, Math.min(16, Math.floor((Lw - 24) / 6)));
   const lines = wrapText(s.text, maxChars), full = lines.join('');
   const w = Math.max(...lines.map(l => textWidth(l))) + 8, h = lines.length * 9 + 6;
-  let bx = Math.round(x - w / 2); bx = clamp(bx, 3, Lw - w - 3); const by = Math.round(headY - h - 6);
+  const side = Math.ceil(Lw * 100 / W);                             // keep bubbles inside the 100 px side safe zone
+  let bx = Math.round(x - w / 2); bx = clamp(bx, side, Lw - w - side); const by = Math.round(headY - h - 6);
   rect(g, OUTLINE, bx - 1, by, w + 2, h); rect(g, OUTLINE, bx, by - 1, w, h + 2); rect(g, '#ffffff', bx, by, w, h);
   const tx = clamp(Math.round(x), bx + 4, bx + w - 5);
   rect(g, OUTLINE, tx - 2, by + h, 5, 1); rect(g, OUTLINE, tx - 1, by + h + 1, 3, 1); rect(g, OUTLINE, tx, by + h + 2, 1, 1);
@@ -99,8 +100,8 @@ function drawBubble(g, s, lt, x, headY, Lw) {
 
 function captionText(str) {
   str = String(str).toUpperCase();
-  const px = Math.max(4, Math.min(14, Math.floor(940 / (str.length * 6 - 1))));
-  const w = textWidth(str, px), x = Math.round((W - w) / 2), y = Math.round(H * .8);
+  const px = Math.max(4, Math.min(14, Math.floor(880 / (str.length * 6 - 1))  /* 880 = 1080 minus the 100 px side safe zones */));
+  const w = textWidth(str, px), x = Math.round((W - w) / 2), y = Math.round(H * .72);  // text ends above y 1500, where app buttons start
   out.save(); out.imageSmoothingEnabled = false;
   drawText(out, str, x, y + px, '#000000', px, '#000000');           // chunky dark drop
   drawText(out, str, x, y, '#ffffff', px, '#1c1830');

@@ -22,7 +22,7 @@ else
   (cd "$KIT" && npx --yes playwright install chromium >/dev/null)
 fi
 say "installing Pillow (contact sheets for /styles)"
-"$PY" -m pip install -q Pillow
+"$PY" -m pip install -q Pillow || echo "warning: could not install Pillow (/styles needs it for --thumbs and --sheet). Try: brew install pillow, or pip install --user Pillow"
 
 mkdir -p "$KIT/vendor"
 # GSAP comes from npm (pinned, with an integrity hash in package-lock.json) instead of a bare CDN download
